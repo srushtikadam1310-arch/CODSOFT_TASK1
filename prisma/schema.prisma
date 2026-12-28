@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Student {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  phone       String?
+  course      String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  attendance  Attendance[]
+  exams       Exam[]
+  fees        Fee[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  date      DateTime
+  status    String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Exam {
+  id           Int      @id @default(autoincrement())
+  studentId    Int
+  subject      String
+  totalMarks   Int
+  obtainedMarks Int
+  examDate     DateTime
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Fee {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  amount    Float
+  paidAmount Float   @default(0)
+  dueDate   DateTime?
+  status    String   @default("Pending")
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
